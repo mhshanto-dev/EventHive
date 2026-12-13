@@ -3,19 +3,6 @@ import jwt from "jsonwebtoken";
 import { ZodError } from "zod";
 import { AppError } from "../utils/AppError";
 
-interface PostgresErrorLike {
-  code?: string;
-}
-
-const isPostgresError = (err: unknown): err is PostgresErrorLike => {
-  return (
-    typeof err === "object" &&
-    err !== null &&
-    "code" in err &&
-    typeof (err as PostgresErrorLike).code === "string"
-  );
-};
-
 export const notFoundHandler = (
   _req: Request,
   _res: Response,
@@ -75,7 +62,7 @@ export const errorHandler = (
     return;
   }
 
-  if (isPostgresError(err)) {
+  if (typeof err === "object" && err !== null && "code" in err) {
     if (err.code === "23505") {
       res.status(409).json({
         success: false,

@@ -26,74 +26,81 @@ describe("Unit Tests: Utils & Middleware", () => {
     ]);
   });
 
-  it("authenticate should accept both Bearer and raw tokens and reject invalid ones", async () => {
-    const { authenticate } = await import("../src/middleware/auth");
+  it("auth middleware should accept Bearer and bare tokens, validate payload, and enforce roles", async () => {
+    const { auth, requireAuthenticatedUser } = await import(
+      "../src/middleware/auth"
+    );
     const { AppError } = await import("../src/utils/AppError");
 
-    const validToken = jwt.sign(
+    const orgToken = jwt.sign(
       { id: 7, role: "organizer" },
       process.env.JWT_SECRET!
     );
+    const attendeeToken = jwt.sign(
+      { id: 1, role: "attendee" },
+      process.env.JWT_SECRET!
+    );
 
-    const runAuth = (authorization?: string): { req: Request; err: unknown } => {
+    const runAuth = (
+      middleware: ReturnType<typeof auth>,
+      authorization?: string
+    ): { req: Request; err: unknown } => {
       const req = {
         headers: authorization !== undefined ? { authorization } : {},
       } as unknown as Request;
       let capturedErr: unknown = null;
-      authenticate(req, {} as Response, (err?: unknown) => {
+      middleware(req, {} as Response, (err?: unknown) => {
         capturedErr = err ?? null;
       });
       return { req, err: capturedErr };
     };
 
-    const bearerRes = runAuth(`Bearer ${validToken}`);
+    const anyAuth = auth();
+    const bearerRes = runAuth(anyAuth, `Bearer ${orgToken}`);
     assert.equal(bearerRes.err, null);
     assert.deepEqual(bearerRes.req.user, { id: 7, role: "organizer" });
 
-    const rawRes = runAuth(validToken);
+    const rawRes = runAuth(anyAuth, orgToken);
     assert.equal(rawRes.err, null);
     assert.deepEqual(rawRes.req.user, { id: 7, role: "organizer" });
 
-    const missingRes = runAuth(undefined);
+    const missingRes = runAuth(anyAuth, undefined);
     assert.equal(missingRes.err instanceof AppError, true);
     assert.equal((missingRes.err as InstanceType<typeof AppError>).statusCode, 401);
 
-    const badPayloadToken = jwt.sign(
-      { id: 7, role: "admin" },
-      process.env.JWT_SECRET!
+    const malformedHeaderRes = runAuth(anyAuth, "Bearer");
+    assert.equal(malformedHeaderRes.err instanceof AppError, true);
+    assert.equal(
+      (malformedHeaderRes.err as InstanceType<typeof AppError>).statusCode,
+      401
     );
-    const badRoleRes = runAuth(`Bearer ${badPayloadToken}`);
+
+    const stringPayloadToken = jwt.sign("not-an-object", process.env.JWT_SECRET!);
+    const stringPayloadRes = runAuth(anyAuth, `Bearer ${stringPayloadToken}`);
+    assert.equal(stringPayloadRes.err instanceof AppError, true);
+    assert.equal(
+      (stringPayloadRes.err as InstanceType<typeof AppError>).statusCode,
+      401
+    );
+
+    const badIdToken = jwt.sign({ id: -5, role: "attendee" }, process.env.JWT_SECRET!);
+    const badIdRes = runAuth(anyAuth, `Bearer ${badIdToken}`);
+    assert.equal(badIdRes.err instanceof AppError, true);
+    assert.equal((badIdRes.err as InstanceType<typeof AppError>).statusCode, 401);
+
+    const badRoleToken = jwt.sign({ id: 7, role: "admin" }, process.env.JWT_SECRET!);
+    const badRoleRes = runAuth(anyAuth, `Bearer ${badRoleToken}`);
     assert.equal(badRoleRes.err instanceof AppError, true);
     assert.equal((badRoleRes.err as InstanceType<typeof AppError>).statusCode, 401);
-  });
 
-  it("authorize and requireAuthenticatedUser should enforce role and auth presence", async () => {
-    const { authorize, requireAuthenticatedUser } = await import(
-      "../src/middleware/auth"
-    );
-    const { AppError } = await import("../src/utils/AppError");
+    const organizerOnly = auth("organizer");
+    const forbiddenRes = runAuth(organizerOnly, `Bearer ${attendeeToken}`);
+    assert.equal(forbiddenRes.err instanceof AppError, true);
+    assert.equal((forbiddenRes.err as InstanceType<typeof AppError>).statusCode, 403);
 
-    const guard = authorize("organizer");
-
-    let nextErr: unknown = null;
-    guard(
-      { user: { id: 1, role: "attendee" } } as unknown as Request,
-      {} as Response,
-      (err?: unknown) => {
-        nextErr = err ?? null;
-      }
-    );
-    assert.equal((nextErr as InstanceType<typeof AppError>).statusCode, 403);
-
-    nextErr = null;
-    guard(
-      { user: { id: 1, role: "organizer" } } as unknown as Request,
-      {} as Response,
-      (err?: unknown) => {
-        nextErr = err ?? null;
-      }
-    );
-    assert.equal(nextErr, null);
+    const allowedRes = runAuth(organizerOnly, `Bearer ${orgToken}`);
+    assert.equal(allowedRes.err, null);
+    assert.deepEqual(allowedRes.req.user, { id: 7, role: "organizer" });
 
     assert.throws(
       () => requireAuthenticatedUser({} as Request),

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { authenticate, authorize } from "../../middleware/auth";
+import { auth } from "../../middleware/auth";
 import { validate } from "../../middleware/validate";
 import * as eventController from "./event.controller";
 import {
@@ -13,8 +13,7 @@ const router = Router();
 
 router.post(
   "/",
-  authenticate,
-  authorize("organizer"),
+  auth("organizer"),
   validate({ body: createEventSchema }),
   eventController.createEvent
 );
@@ -33,14 +32,14 @@ router.get(
 
 router.patch(
   "/:id",
-  authenticate,
+  auth(),
   validate({ params: eventIdParamsSchema, body: updateEventSchema }),
   eventController.updateEvent
 );
 
 router.delete(
   "/:id",
-  authenticate,
+  auth(),
   validate({ params: eventIdParamsSchema }),
   eventController.deleteEvent
 );
