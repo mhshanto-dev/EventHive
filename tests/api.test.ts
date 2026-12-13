@@ -744,5 +744,76 @@ describe("EventHive API End-to-End Tests", () => {
       assert.equal(finalEvent.body.data?.available_seats, 0);
       assert.ok(booking1Id > 0);
     });
+
+    it("should support free events, cross-organizer bookings, newest-first history, and invalid ID checks", async () => {
+      const freeEvent = await requestJson<{ id: number; price: string }>(
+        "POST",
+        "/api/v1/events",
+        {
+          title: "Community Open Source Night",
+          description: "Free community meetup",
+          category: "tech",
+          date: "2027-12-25T18:00:00.000Z",
+          location: "Dhaka Hub",
+          total_seats: 20,
+          price: 0,
+        },
+        { Authorization: `Bearer ${organizerToken}` }
+      );
+      assert.equal(freeEvent.status, 201);
+      assert.equal(Number(freeEvent.body.data?.price).toFixed(2), "0.00");
+
+      const orgCrossBook = await requestJson<{ total_price: string }>(
+        "POST",
+        "/api/v1/bookings",
+        { event_id: freeEvent.body.data!.id, tickets_booked: 2 },
+        { Authorization: `Bearer ${organizer2Token}` }
+      );
+      assert.equal(orgCrossBook.status, 201);
+      assert.equal(
+        Number(orgCrossBook.body.data?.total_price).toFixed(2),
+        "0.00"
+      );
+
+      const zeroTickets = await requestJson(
+        "POST",
+        "/api/v1/bookings",
+        { event_id: freeEvent.body.data!.id, tickets_booked: 0 },
+        { Authorization: `Bearer ${attendeeToken}` }
+      );
+      assert.equal(zeroTickets.status, 400);
+      assert.equal(zeroTickets.body.message, "Validation Error");
+      assert.deepEqual(zeroTickets.body.errors, [
+        { field: "tickets_booked", message: "Must be at least 1" },
+      ]);
+
+      const attendeeBookings = await requestJson<Array<{ id: number }>>(
+        "GET",
+        "/api/v1/bookings",
+        undefined,
+        { Authorization: `Bearer ${attendeeToken}` }
+      );
+      assert.equal(attendeeBookings.status, 200);
+      const ids = attendeeBookings.body.data!.map((b) => b.id);
+      for (let i = 1; i < ids.length; i += 1) {
+        assert.ok(ids[i - 1] > ids[i]);
+      }
+
+      const invalidDelete = await requestJson(
+        "DELETE",
+        "/api/v1/events/not-a-number",
+        undefined,
+        { Authorization: `Bearer ${organizerToken}` }
+      );
+      assert.equal(invalidDelete.status, 400);
+
+      const invalidCancel = await requestJson(
+        "PATCH",
+        "/api/v1/bookings/abc/cancel",
+        undefined,
+        { Authorization: `Bearer ${attendeeToken}` }
+      );
+      assert.equal(invalidCancel.status, 400);
+    });
   });
 });
