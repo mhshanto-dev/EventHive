@@ -506,3 +506,4 @@ npm test
 }
 ```
 - **Error Responses:** `400` Invalid ID / event already passed · `401` Unauthorized · `403` Forbidden · `404` Booking not found · `409` Booking is already cancelled
+# EventHive
