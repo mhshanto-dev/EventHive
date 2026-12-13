@@ -27,7 +27,7 @@ describe("Unit Tests: Utils & Middleware", () => {
   });
 
   it("authenticate should accept both Bearer and raw tokens and reject invalid ones", async () => {
-    const { authenticate } = await import("../src/middleware/auth.middleware");
+    const { authenticate } = await import("../src/middleware/auth");
     const { AppError } = await import("../src/utils/AppError");
 
     const validToken = jwt.sign(
@@ -69,7 +69,7 @@ describe("Unit Tests: Utils & Middleware", () => {
 
   it("authorize and requireAuthenticatedUser should enforce role and auth presence", async () => {
     const { authorize, requireAuthenticatedUser } = await import(
-      "../src/middleware/auth.middleware"
+      "../src/middleware/auth"
     );
     const { AppError } = await import("../src/utils/AppError");
 
@@ -103,7 +103,7 @@ describe("Unit Tests: Utils & Middleware", () => {
   });
 
   it("validate middleware should format Zod issues and coerce body defaults", async () => {
-    const { validate } = await import("../src/middleware/validate.middleware");
+    const { validate } = await import("../src/middleware/validate");
     const { AppError } = await import("../src/utils/AppError");
 
     const middleware = validate({
@@ -144,5 +144,12 @@ describe("Unit Tests: Utils & Middleware", () => {
     });
     assert.equal(capturedErr, null);
     assert.deepEqual(validReq.body, { tickets_booked: 2, role: "attendee" });
+  });
+
+  it("formatRequestLog should produce clean non-sensitive request log lines", async () => {
+    const { formatRequestLog } = await import("../src/middleware/logger");
+    const line = formatRequestLog("GET", "/api/v1/events", 200, 12);
+
+    assert.match(line, /^\[.+\] GET \/api\/v1\/events 200 12ms\n$/);
   });
 });

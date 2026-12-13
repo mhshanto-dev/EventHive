@@ -61,7 +61,7 @@ describe("EventHive API End-to-End Tests", () => {
   let booking1Id = 0;
 
   before(async () => {
-    const dbModule = await import("../src/config/db");
+    const dbModule = await import("../src/db");
 
     if (!useRealDb) {
       const mem = newDb({ autoCreateForeignKeyIndices: true });
