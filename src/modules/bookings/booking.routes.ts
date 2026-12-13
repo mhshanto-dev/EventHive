@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { authenticate } from "../../middleware/auth.middleware";
-import { validate } from "../../middleware/validate.middleware";
+import { authenticate } from "../../middleware/auth";
+import { validate } from "../../middleware/validate";
 import * as bookingController from "./booking.controller";
 import {
   bookingIdParamsSchema,

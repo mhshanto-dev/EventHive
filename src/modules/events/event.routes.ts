@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { authenticate, authorize } from "../../middleware/auth.middleware";
-import { validate } from "../../middleware/validate.middleware";
+import { authenticate, authorize } from "../../middleware/auth";
+import { validate } from "../../middleware/validate";
 import * as eventController from "./event.controller";
 import {
   createEventSchema,

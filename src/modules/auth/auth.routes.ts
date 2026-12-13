@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { validate } from "../../middleware/validate.middleware";
+import { validate } from "../../middleware/validate";
 import * as authController from "./auth.controller";
 import { loginSchema, signupSchema } from "./auth.validation";
 

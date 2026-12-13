@@ -1,6 +1,6 @@
 import app from "./app";
-import { initializeDatabase, pool } from "./config/db";
-import { env } from "./config/env";
+import { env } from "./config";
+import { initializeDatabase, pool } from "./db";
 
 const startServer = async (): Promise<void> => {
   try {

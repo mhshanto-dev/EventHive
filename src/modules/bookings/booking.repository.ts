@@ -1,4 +1,4 @@
-import { pool, QueryExecutor } from "../../config/db";
+import { pool, QueryExecutor } from "../../db";
 import { BookingRecord, UserBookingItem } from "./booking.types";
 
 interface UserBookingRow {

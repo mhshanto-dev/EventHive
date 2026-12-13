@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { requireAuthenticatedUser } from "../../middleware/auth.middleware";
+import { requireAuthenticatedUser } from "../../middleware/auth";
 import { sendSuccess } from "../../utils/apiResponse";
 import * as eventService from "./event.service";
 import { CreateEventInput, UpdateEventInput } from "./event.types";

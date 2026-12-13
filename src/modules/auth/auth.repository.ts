@@ -1,5 +1,5 @@
-import { pool } from "../../config/db";
-import { UserRole } from "../../types/express";
+import { pool } from "../../db";
+import { UserRole } from "../../types";
 import { SafeUser, UserRecord } from "./auth.types";
 
 export const findUserByEmail = async (

@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { requireAuthenticatedUser } from "../../middleware/auth.middleware";
+import { requireAuthenticatedUser } from "../../middleware/auth";
 import { sendSuccess } from "../../utils/apiResponse";
 import * as bookingService from "./booking.service";
 import { CreateBookingInput } from "./booking.types";

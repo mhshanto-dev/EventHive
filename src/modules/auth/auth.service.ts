@@ -1,6 +1,6 @@
 import bcrypt from "bcrypt";
 import jwt, { SignOptions } from "jsonwebtoken";
-import { env } from "../../config/env";
+import { env } from "../../config";
 import { AppError } from "../../utils/AppError";
 import * as authRepository from "./auth.repository";
 import { LoginInput, LoginResult, SafeUser, SignupInput } from "./auth.types";

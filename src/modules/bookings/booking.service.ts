@@ -1,7 +1,7 @@
-import { withTransaction } from "../../config/db";
-import { AuthenticatedUser } from "../../types/express";
+import { withTransaction } from "../../db";
+import { AuthenticatedUser } from "../../types";
 import { AppError } from "../../utils/AppError";
-import * as eventRepository from "../event/event.repository";
+import * as eventRepository from "../events/event.repository";
 import * as bookingRepository from "./booking.repository";
 import {
   BookingRecord,

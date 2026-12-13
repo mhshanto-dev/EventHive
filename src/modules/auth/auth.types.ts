@@ -1,4 +1,4 @@
-import { UserRole } from "../../types/express";
+import { UserRole } from "../../types";
 
 export interface UserRecord {
   id: number;

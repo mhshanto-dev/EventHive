@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
-import { env } from "../config/env";
-import { AuthenticatedUser, UserRole } from "../types/express";
+import { env } from "../config";
+import { AuthenticatedUser, UserRole } from "../types";
 import { AppError } from "../utils/AppError";
 
 interface JwtPayloadShape {

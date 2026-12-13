@@ -1,5 +1,5 @@
 import { Pool, PoolClient } from "pg";
-import { env } from "./env";
+import { env } from "../config";
 
 const isLocalDb =
   env.DATABASE_URL.includes("localhost") ||

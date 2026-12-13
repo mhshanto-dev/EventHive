@@ -1,5 +1,5 @@
-import { withTransaction } from "../../config/db";
-import { AuthenticatedUser } from "../../types/express";
+import { withTransaction } from "../../db";
+import { AuthenticatedUser } from "../../types";
 import { AppError } from "../../utils/AppError";
 import * as eventRepository from "./event.repository";
 import {
