@@ -1,5 +1,5 @@
 import { Pool, PoolClient } from "pg";
-import { env } from "../config";
+import env from "../config";
 
 const isLocalDb =
   env.DATABASE_URL.includes("localhost") ||
@@ -18,7 +18,9 @@ export type QueryExecutor = Pick<Pool, "query"> | Pick<PoolClient, "query">;
 export const withTransaction = async <T>(
   callback: (client: PoolClient) => Promise<T>
 ): Promise<T> => {
+  // Borrow one dedicated connection from the pool so all queries run in the same transaction
   const client = await pool.connect();
+
   try {
     await client.query("BEGIN");
     const result = await callback(client);
@@ -28,6 +30,7 @@ export const withTransaction = async <T>(
     await client.query("ROLLBACK");
     throw error;
   } finally {
+    // Always return the connection back to the pool, whether the transaction succeeded or failed
     client.release();
   }
 };
