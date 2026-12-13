@@ -1,21 +1,30 @@
 import dotenv from "dotenv";
+import path from "path";
 
-dotenv.config();
+dotenv.config({
+  path: path.join(process.cwd(), ".env"),
+});
 
-const requireEnv = (name: string): string => {
-  const value = process.env[name];
-  if (!value || !value.trim()) {
-    throw new Error(`Missing required environment variable: ${name}`);
-  }
-  return value.trim();
-};
+const databaseUrl = process.env.DATABASE_URL?.trim();
+const jwtSecret = process.env.JWT_SECRET?.trim();
 
-const parsedPort = Number(process.env.PORT);
+if (!databaseUrl) {
+  throw new Error("Missing required environment variable: DATABASE_URL");
+}
+
+if (!jwtSecret) {
+  throw new Error("Missing required environment variable: JWT_SECRET");
+}
+
+const portNumber = Number(process.env.PORT);
+const port = Number.isInteger(portNumber) && portNumber > 0 ? portNumber : 5000;
 
 export const env = {
-  PORT: Number.isInteger(parsedPort) && parsedPort > 0 ? parsedPort : 5000,
+  PORT: port,
   NODE_ENV: process.env.NODE_ENV || "development",
-  DATABASE_URL: requireEnv("DATABASE_URL"),
-  JWT_SECRET: requireEnv("JWT_SECRET"),
+  DATABASE_URL: databaseUrl,
+  JWT_SECRET: jwtSecret,
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "7d",
-} as const;
+};
+
+export default env;
