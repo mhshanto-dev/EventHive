@@ -129,7 +129,7 @@ psql "$DATABASE_URL" -f sql/schema.sql
 
 Or simply start the server — `initializeDatabase()` automatically runs `CREATE TABLE IF NOT EXISTS` statements with all constraints on startup.
 
-### 5. Running the Server
+### 5. Running the Server & Tests
 
 ```bash
 # Development (with hot reload)
@@ -143,7 +143,12 @@ npm run build
 
 # Start production build
 npm start
+
+# Run unit & API integration tests (uses pg-mem by default, or TEST_DATABASE_URL / DATABASE_URL for real PostgreSQL)
+npm test
 ```
+
+> **Database Note:** [`sql/schema.sql`](sql/schema.sql) and startup initialization create `users`, `events`, and `bookings` along with performance indexes on `events(organizer_id)`, `events(created_at DESC)`, `bookings(event_id)`, and `bookings(attendee_id)`.
 
 ---
 
