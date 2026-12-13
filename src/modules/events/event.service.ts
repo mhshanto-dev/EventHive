@@ -5,6 +5,7 @@ import * as eventRepository from "./event.repository";
 import {
   CreateEventInput,
   EventRecord,
+  EventUpdateFields,
   EventWithOrganizer,
   UpdateEventInput,
 } from "./event.types";
@@ -50,7 +51,7 @@ export const updateEvent = async (
       );
     }
 
-    const fieldsToUpdate: Record<string, unknown> = {};
+    const fieldsToUpdate: EventUpdateFields = {};
 
     if (input.title !== undefined) fieldsToUpdate.title = input.title;
     if (input.description !== undefined)

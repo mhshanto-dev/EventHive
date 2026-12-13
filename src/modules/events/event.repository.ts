@@ -2,6 +2,7 @@ import { pool, QueryExecutor } from "../../db";
 import {
   CreateEventInput,
   EventRecord,
+  EventUpdateFields,
   EventWithOrganizer,
 } from "./event.types";
 
@@ -156,7 +157,7 @@ export const hasConfirmedBookings = async (
 
 export const updateEventById = async (
   eventId: number,
-  fields: Record<string, unknown>,
+  fields: EventUpdateFields,
   executor: QueryExecutor = pool
 ): Promise<EventRecord> => {
   const allowedColumns = [

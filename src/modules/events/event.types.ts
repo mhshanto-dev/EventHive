@@ -40,3 +40,7 @@ export interface UpdateEventInput {
   total_seats?: number;
   price?: number;
 }
+
+export interface EventUpdateFields extends UpdateEventInput {
+  available_seats?: number;
+}
