@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
+import { requireAuthenticatedUser } from "../../middleware/auth.middleware";
 import { sendSuccess } from "../../utils/apiResponse";
-import { AppError } from "../../utils/AppError";
 import * as eventService from "./event.service";
 import { CreateEventInput, UpdateEventInput } from "./event.types";
 
@@ -8,12 +8,10 @@ export const createEvent = async (
   req: Request,
   res: Response
 ): Promise<void> => {
-  if (!req.user) {
-    throw new AppError("Unauthorized", 401);
-  }
+  const user = requireAuthenticatedUser(req);
   const event = await eventService.createEvent(
     req.body as CreateEventInput,
-    req.user
+    user
   );
   sendSuccess(res, 201, "Event created successfully", event);
 };
@@ -41,14 +39,12 @@ export const updateEvent = async (
   req: Request,
   res: Response
 ): Promise<void> => {
-  if (!req.user) {
-    throw new AppError("Unauthorized", 401);
-  }
+  const user = requireAuthenticatedUser(req);
   const eventId = Number(req.params.id);
   const updated = await eventService.updateEvent(
     eventId,
     req.body as UpdateEventInput,
-    req.user
+    user
   );
   sendSuccess(res, 200, "Event updated successfully", updated);
 };
@@ -57,10 +53,8 @@ export const deleteEvent = async (
   req: Request,
   res: Response
 ): Promise<void> => {
-  if (!req.user) {
-    throw new AppError("Unauthorized", 401);
-  }
+  const user = requireAuthenticatedUser(req);
   const eventId = Number(req.params.id);
-  await eventService.deleteEvent(eventId, req.user);
+  await eventService.deleteEvent(eventId, user);
   sendSuccess(res, 200, "Event deleted successfully", null);
 };

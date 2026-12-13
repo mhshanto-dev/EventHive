@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env";
-import { UserRole } from "../types/express";
+import { AuthenticatedUser, UserRole } from "../types/express";
 import { AppError } from "../utils/AppError";
 
 interface JwtPayloadShape {
@@ -81,4 +81,11 @@ export const authorize = (...roles: UserRole[]) => {
 
     next();
   };
+};
+
+export const requireAuthenticatedUser = (req: Request): AuthenticatedUser => {
+  if (!req.user) {
+    throw new AppError("Unauthorized: Authentication required", 401);
+  }
+  return req.user;
 };
