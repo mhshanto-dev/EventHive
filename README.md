@@ -45,18 +45,24 @@ A scalable, modular RESTful backend platform built with **Node.js**, **TypeScrip
 ├── .gitignore
 ├── sql/
 │   └── schema.sql
+├── tests/
+│   ├── api.test.ts
+│   └── unit.test.ts
 └── src/
     ├── app.ts
     ├── server.ts
-    ├── types/
-    │   └── express.d.ts
     ├── config/
-    │   ├── db.ts
-    │   └── env.ts
+    │   └── index.ts
+    ├── db/
+    │   └── index.ts
     ├── middleware/
-    │   ├── auth.middleware.ts
-    │   ├── error.middleware.ts
-    │   └── validate.middleware.ts
+    │   ├── auth.ts
+    │   ├── globalErrorHandler.ts
+    │   ├── index.d.ts
+    │   ├── logger.ts
+    │   └── validate.ts
+    ├── types/
+    │   └── index.ts
     ├── utils/
     │   ├── apiResponse.ts
     │   └── AppError.ts
@@ -68,14 +74,14 @@ A scalable, modular RESTful backend platform built with **Node.js**, **TypeScrip
         │   ├── auth.service.ts
         │   ├── auth.types.ts
         │   └── auth.validation.ts
-        ├── event/
+        ├── events/
         │   ├── event.controller.ts
         │   ├── event.repository.ts
         │   ├── event.routes.ts
         │   ├── event.service.ts
         │   ├── event.types.ts
         │   └── event.validation.ts
-        └── booking/
+        └── bookings/
             ├── booking.controller.ts
             ├── booking.repository.ts
             ├── booking.routes.ts
