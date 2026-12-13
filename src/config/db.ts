@@ -74,4 +74,11 @@ export const initializeDatabase = async (): Promise<void> => {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
   `);
+
+  await pool.query(`
+    CREATE INDEX IF NOT EXISTS idx_events_organizer_id ON events(organizer_id);
+    CREATE INDEX IF NOT EXISTS idx_events_created_at ON events(created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_bookings_event_id ON bookings(event_id);
+    CREATE INDEX IF NOT EXISTS idx_bookings_attendee_id ON bookings(attendee_id);
+  `);
 };
