@@ -116,6 +116,28 @@ describe("EventHive API End-to-End Tests", () => {
     await cleanupDb();
   });
 
+  describe("General API & Edge Cases", () => {
+    it("should return empty array when no events exist, 400 on malformed JSON, and 404 on unknown routes", async () => {
+      const emptyEvents = await requestJson<unknown[]>("GET", "/api/v1/events");
+      assert.equal(emptyEvents.status, 200);
+      assert.equal(emptyEvents.body.success, true);
+      assert.deepEqual(emptyEvents.body.data, []);
+
+      const unknownRoute = await requestJson("GET", "/api/v1/does-not-exist");
+      assert.equal(unknownRoute.status, 404);
+      assert.equal(unknownRoute.body.success, false);
+
+      const badJsonRes = await fetch(`${baseUrl}/api/v1/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{invalidJson",
+      });
+      assert.equal(badJsonRes.status, 400);
+      const badJsonBody = (await badJsonRes.json()) as { success: boolean };
+      assert.equal(badJsonBody.success, false);
+    });
+  });
+
   describe("Authentication Module", () => {
     it("should register an attendee with default role and omit password", async () => {
       const res = await requestJson<{
