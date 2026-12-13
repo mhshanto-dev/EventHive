@@ -11,7 +11,7 @@ export const signupSchema = z.object({
     .email("Must be a valid email address"),
   password: z
     .string({ required_error: "Password is required" })
-    .min(6, "Password must be at least 6 characters"),
+    .min(1, "Password is required"),
   role: z
     .enum(["attendee", "organizer"], {
       errorMap: () => ({ message: "Role must be attendee or organizer" }),

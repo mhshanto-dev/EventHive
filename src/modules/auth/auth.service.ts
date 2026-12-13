@@ -27,7 +27,7 @@ export const signup = async (input: SignupInput): Promise<SafeUser> => {
       typeof error === "object" &&
       error !== null &&
       "code" in error &&
-      (error as { code?: string }).code === "23505"
+      error.code === "23505"
     ) {
       throw new AppError("Email already registered", 409);
     }
