@@ -6,8 +6,10 @@ A scalable, modular RESTful backend platform built with **Node.js**, **TypeScrip
 
 ## Live Deployment & Media
 
-- **Live Deployment URL:** [https://eventhive-wheat.vercel.app/]
-- **Interview Video Link:** _[Add your interview/walkthrough video link here]_
+
+✅ GitHub Repo (Public):   [https://github.com/mhshanto-dev/EventHive]
+✅ Live Deployment (Public):  [https://eventhive-wheat.vercel.app/]
+✅ Interview Video (Public):  https://drive.google.com/... or https://youtu.be/...
 
 ---
 
